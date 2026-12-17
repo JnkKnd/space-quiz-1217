@@ -135,6 +135,17 @@
     h2 { font-size: 21px; line-height: 1.65; margin: 0 0 8px; letter-spacing: .01em; }
     h2:focus { outline: none; }
     .hint { margin: 0 0 20px; font-size: 12px; color: var(--cp-text-soft); }
+    .hint-toggle {
+      display: inline-flex; align-items: center; gap: 8px; margin: 0 0 12px; padding: 8px 12px;
+      border: 1px solid var(--cp-border); border-radius: 8px; background: var(--cp-surface-soft);
+      color: var(--cp-text); font-size: 13px; font-weight: 600; cursor: pointer;
+      transition: border-color .2s, background .2s;
+    }
+    .hint-toggle:hover { border-color: var(--cp-accent); background: var(--cp-accent-soft); }
+    .hint-text {
+      margin: 0 0 18px; padding: 12px 14px; border-left: 3px solid var(--cp-accent);
+      border-radius: 0 8px 8px 0; background: var(--cp-accent-soft); color: var(--cp-text); font-size: 14px;
+    }
     .answers { display: grid; gap: 10px; }
     .answer {
       display: flex; gap: 12px; align-items: center; width: 100%; min-height: 54px;
@@ -266,6 +277,8 @@
           <div class="category" id="category"></div>
           <h2 id="question" tabindex="-1"></h2>
           <p class="hint" id="answer-hint">正しいと思う答えを1つ選んでください。</p>
+          <button class="hint-toggle" id="hint-toggle" type="button" aria-expanded="false" aria-controls="question-hint">ヒントを見る</button>
+          <p class="hint-text" id="question-hint" hidden></p>
           <div class="answers" id="answers" role="group" aria-labelledby="question" aria-describedby="answer-hint"></div>
         </div>
         <div class="feedback" id="feedback" role="status" aria-atomic="true" hidden>
@@ -310,6 +323,7 @@
         question: "人類が初めて月面に降り立ったのは、何年？",
         options: ["1957年", "1969年", "1977年", "1981年"],
         answer: 1,
+        hint: "アポロ計画の有人ミッションが、月面着陸を目指していた時代です。",
         explanation: "1969年、アポロ11号のニール・アームストロングとバズ・オルドリンが月面に降り立ちました。人類の宇宙探査を象徴する大きな一歩です。"
       },
       {
@@ -317,6 +331,7 @@
         question: "世界で初めて宇宙へ行った人は誰？",
         options: ["ニール・アームストロング", "アラン・シェパード", "ユーリ・ガガーリン", "ジョン・グレン"],
         answer: 2,
+        hint: "ボストーク1号で地球を一周し、約108分の飛行を行いました。",
         explanation: "1961年4月12日、ユーリ・ガガーリンがボストーク1号で地球を一周。約108分の飛行で、人類初の有人宇宙飛行を成し遂げました。"
       },
       {
@@ -324,6 +339,7 @@
         question: "探査車「パーサヴィアランス」が探査している惑星は？",
         options: ["火星", "金星", "木星", "水星"],
         answer: 0,
+        hint: "赤みを帯びた地表が特徴で、かつて水が流れた痕跡が探されています。",
         explanation: "パーサヴィアランスは2021年に火星のジェゼロ・クレーターへ着陸。かつての生命の痕跡を調べるため、岩石や土の試料を採取しています。"
       },
       {
@@ -331,6 +347,7 @@
         question: "探査機「はやぶさ2」が試料を地球に届けた小惑星は？",
         options: ["イトカワ", "ベスタ", "ケレス", "リュウグウ"],
         answer: 3,
+        hint: "初代「はやぶさ」が探査した小惑星とは別の天体です。",
         explanation: "はやぶさ2は小惑星リュウグウの試料を採取し、2020年に地球へ届けました。初代はやぶさの探査先はイトカワです。"
       },
       {
@@ -338,6 +355,7 @@
         question: "国際宇宙ステーション（ISS）が周回しているのは？",
         options: ["月のまわり", "地球のまわり", "火星のまわり", "太陽と木星の間"],
         answer: 1,
+        hint: "宇宙飛行士が長期滞在する施設で、地表から比較的近い軌道を回っています。",
         explanation: "ISSは高度約400kmで地球を周回しています。地球を約90分で一周するので、宇宙飛行士は1日に約16回の日の出を迎えます。"
       },
       {
@@ -345,6 +363,7 @@
         question: "ジェイムズ・ウェッブ宇宙望遠鏡が主に観測する光は？",
         options: ["紫外線", "エックス線", "赤外線", "ガンマ線"],
         answer: 2,
+        hint: "可視光より波長が長く、ちりの向こう側を観測するのにも役立つ光です。",
         explanation: "主に赤外線を観測します。遠い銀河から届く光や、ちりに隠れた星の誕生の様子を捉え、宇宙の歴史を探っています。"
       },
       {
@@ -352,6 +371,7 @@
         question: "探査機カッシーニが長年にわたり周回探査した惑星は？",
         options: ["土星", "海王星", "天王星", "火星"],
         answer: 0,
+        hint: "大きく目立つ環を持つことで知られる惑星です。",
         explanation: "カッシーニは2004年から2017年まで土星を周回し、環や衛星を観測しました。衛星エンケラドスの氷の噴出など、多くの発見をもたらしました。"
       },
       {
@@ -359,6 +379,7 @@
         question: "パーカー・ソーラー・プローブが詳しく調べる天体は？",
         options: ["月", "木星", "冥王星", "太陽"],
         answer: 3,
+        hint: "極端な高温に耐えるため、厚い熱シールドを備えた探査機です。",
         explanation: "太陽の外側の大気「コロナ」や太陽風を調べる探査機です。厚い熱シールドで機器を守りながら、太陽のすぐ近くを飛行します。"
       },
       {
@@ -366,6 +387,7 @@
         question: "2012年、人類の探査機として初めて星間空間に到達したのは？",
         options: ["ニュー・ホライズンズ", "ボイジャー1号", "アポロ13号", "ジュノー"],
         answer: 1,
+        hint: "1977年に打ち上げられ、今も地球から遠ざかり続ける探査機です。",
         explanation: "1977年に打ち上げられたボイジャー1号は、2012年に太陽圏の境界を越えて星間空間へ。太陽風が支配する領域の外へ旅を続けています。"
       },
       {
@@ -373,6 +395,7 @@
         question: "アルテミス計画が、再び人を送り込むことを目指す天体は？",
         options: ["金星", "小惑星リュウグウ", "月", "土星"],
         answer: 2,
+        hint: "アルテミス計画では、長期間活動するための拠点づくりも目指しています。",
         explanation: "アルテミス計画は月での持続的な探査を目指しています。月で得る経験や技術は、将来の有人火星探査にもつながります。"
       }
     ];
@@ -388,6 +411,12 @@
       answered = false;
       get("category").textContent = item.category;
       get("question").textContent = item.question;
+      get("hint-toggle").hidden = false;
+      get("hint-toggle").disabled = false;
+      get("hint-toggle").textContent = "ヒントを見る";
+      get("hint-toggle").setAttribute("aria-expanded", "false");
+      get("question-hint").textContent = item.hint;
+      get("question-hint").hidden = true;
       get("question-count").innerHTML = `<strong>${String(current + 1).padStart(2, "0")}</strong> / 10 問`;
       get("answers").classList.remove("answered");
       get("answers").replaceChildren();
@@ -424,6 +453,10 @@
       if (answered) return;
       answered = true;
       const item = questions[current];
+      get("hint-toggle").hidden = true;
+      get("hint-toggle").disabled = true;
+      get("hint-toggle").setAttribute("aria-expanded", "false");
+      get("question-hint").hidden = true;
       const correct = selected === item.answer;
       responses.push(selected);
       if (correct) score++;
@@ -455,6 +488,14 @@
       get("next").hidden = false;
       get("next").focus({ preventScroll: true });
     }
+
+    get("hint-toggle").addEventListener("click", () => {
+      if (answered) return;
+      const expanded = get("hint-toggle").getAttribute("aria-expanded") !== "true";
+      get("hint-toggle").setAttribute("aria-expanded", String(expanded));
+      get("hint-toggle").textContent = expanded ? "ヒントを隠す" : "ヒントを見る";
+      get("question-hint").hidden = !expanded;
+    });
 
     function showResults() {
       get("quiz").hidden = true;
