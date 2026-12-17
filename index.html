@@ -184,6 +184,16 @@
     .log-label { font-size: 11px; color: var(--cp-text-soft); margin: 0; }
     .review { margin-top: 24px; text-align: left; border-top: 1px solid var(--cp-border); padding-top: 16px; font-size: 13px; }
     summary { cursor: pointer; color: var(--cp-text-muted); }
+    .review-toolbar { display: flex; gap: 8px; margin-top: 16px; }
+    .review-filter {
+      border: 1px solid var(--cp-border); border-radius: 8px; padding: 7px 12px;
+      background: var(--cp-surface); color: var(--cp-text-muted); cursor: pointer;
+      font-size: 12px; font-weight: 600;
+    }
+    .review-filter[aria-pressed="true"] {
+      border-color: var(--cp-accent); background: var(--cp-accent-soft); color: var(--cp-accent);
+    }
+    .review-empty { margin: 16px 0 0; color: var(--cp-text-muted); text-align: center; }
     .review ol { margin: 16px 0 0; padding-left: 22px; }
     .review li { padding: 0 0 12px 4px; }
     .review li p { margin: 4px 0 0; color: var(--cp-text-muted); font-size: 12px; }
@@ -286,6 +296,11 @@
         <button class="primary" id="restart" type="button">もう一度、宇宙の旅へ <span aria-hidden="true">↗</span></button>
         <details class="review">
           <summary>答えと解説を振り返る</summary>
+          <div class="review-toolbar" role="group" aria-label="復習する問題を絞り込む">
+            <button class="review-filter" id="review-all" type="button" aria-pressed="true">すべて</button>
+            <button class="review-filter" id="review-wrong" type="button" aria-pressed="false">間違えた問題</button>
+          </div>
+          <p class="review-empty" id="review-empty" hidden></p>
           <ol id="review-list"></ol>
         </details>
       </section>
@@ -382,6 +397,38 @@
     let score = 0;
     let answered = false;
     let responses = [];
+    let reviewFilter = "all";
+
+    function renderReview() {
+      get("review-list").replaceChildren();
+      get("review-empty").hidden = true;
+      get("review-all").setAttribute("aria-pressed", String(reviewFilter === "all"));
+      get("review-wrong").setAttribute("aria-pressed", String(reviewFilter === "wrong"));
+
+      const visibleIndexes = questions
+        .map((_, index) => index)
+        .filter((index) => reviewFilter === "all" || responses[index] !== questions[index].answer);
+
+      if (visibleIndexes.length === 0) {
+        get("review-empty").textContent = "間違えた問題はありません。全問正解です！";
+        get("review-empty").hidden = false;
+        return;
+      }
+
+      visibleIndexes.forEach((index) => {
+        const item = questions[index];
+        const correct = responses[index] === item.answer;
+        const entry = document.createElement("li");
+        const title = document.createElement("strong");
+        title.textContent = item.question;
+        const answer = document.createElement("p");
+        answer.textContent = `あなたの回答：${item.options[responses[index]]}（${correct ? "正解" : "不正解"}）`;
+        const explanation = document.createElement("p");
+        explanation.textContent = `正解：${item.options[item.answer]}。${item.explanation}`;
+        entry.append(title, answer, explanation);
+        get("review-list").append(entry);
+      });
+    }
 
     function renderQuestion(moveFocus = false) {
       const item = questions[current];
@@ -472,7 +519,6 @@
       get("result-number").innerHTML = `${score}<span> / 10 問正解</span>`;
       get("result-message").textContent = reaction[2];
       get("flight-log").replaceChildren();
-      get("review-list").replaceChildren();
       questions.forEach((item, index) => {
         const correct = responses[index] === item.answer;
         const dot = document.createElement("span");
@@ -482,18 +528,19 @@
         dot.setAttribute("role", "img");
         dot.setAttribute("aria-label", `第${index + 1}問：${correct ? "正解" : "不正解"}`);
         get("flight-log").append(dot);
-        const entry = document.createElement("li");
-        const title = document.createElement("strong");
-        title.textContent = item.question;
-        const answer = document.createElement("p");
-        answer.textContent = `あなたの回答：${item.options[responses[index]]}（${correct ? "正解" : "不正解"}）`;
-        const explanation = document.createElement("p");
-        explanation.textContent = `正解：${item.options[item.answer]}。${item.explanation}`;
-        entry.append(title, answer, explanation);
-        get("review-list").append(entry);
       });
+      renderReview();
       get("result-title").focus();
     }
+
+    get("review-all").addEventListener("click", () => {
+      reviewFilter = "all";
+      renderReview();
+    });
+    get("review-wrong").addEventListener("click", () => {
+      reviewFilter = "wrong";
+      renderReview();
+    });
 
     get("next").addEventListener("click", () => {
       if (!answered) return;
@@ -504,6 +551,9 @@
       current = 0;
       score = 0;
       responses = [];
+      reviewFilter = "all";
+      get("review-all").setAttribute("aria-pressed", "true");
+      get("review-wrong").setAttribute("aria-pressed", "false");
       get("score").textContent = "✦ 正解 0 問";
       get("progress").value = 0;
       get("progress").textContent = "0 / 10";
